@@ -50,8 +50,8 @@ resource "aws_iam_policy" "dynamodb_post_access" {
 
 data "archive_file" "py_data" {
   type        = "zip"
-  source_file = "../../backend/lambda.py"
-  output_path = "../../backend/function.zip"
+  source_file = "${path.module}/lambda/lambda.py"
+  output_path = "${path.module}/lambda/function.zip"
 }
 
 resource "aws_lambda_function" "lambda_func" {
@@ -68,7 +68,6 @@ resource "aws_lambda_function" "lambda_func" {
       TABLE_NAME = "visits"
     }
   }
-
 }
 
 resource "aws_iam_role_policy_attachment" "lambda-dynamodb-add-visits-attach" {
