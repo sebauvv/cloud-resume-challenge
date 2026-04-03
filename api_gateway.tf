@@ -1,6 +1,21 @@
 resource "aws_apigatewayv2_api" "api_visit_counter" {
   name          = "visits-api"
   protocol_type = "HTTP"
+
+	cors_configuration {
+    allow_origins = [
+      "https://sebauvv.cloud"
+    ]
+    allow_methods = ["POST", "OPTIONS"]
+    allow_headers = [
+      "content-type",
+      "authorization",
+      "x-amz-date",
+      "x-api-key",
+      "x-amz-security-token"
+    ]
+    max_age = 300
+  }
 }
 
 

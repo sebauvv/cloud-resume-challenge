@@ -20,6 +20,7 @@ resource "aws_s3_bucket_public_access_block" "this" {
   restrict_public_buckets = true
 }
 
+/*
 resource "aws_s3_object" "rsrc-s3-website-files" {
   for_each = fileset(var.frontend_path, "**")
 
@@ -41,6 +42,7 @@ resource "aws_s3_object" "rsrc-s3-website-files" {
 
   etag = filemd5("${var.frontend_path}/${each.value}")
 }
+*/
 
 resource "aws_s3_bucket_policy" "this" {
   bucket = aws_s3_bucket.this.id
