@@ -49,12 +49,12 @@ resource "aws_cloudfront_distribution" "this" {
     target_origin_id       = "S3-${aws_s3_bucket.this.id}"
     viewer_protocol_policy = "redirect-to-https"
 
-		function_association {
+    function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.redirect_www_to_apex.arn
     }
 
-    compress               = true
+    compress = true
 
     forwarded_values {
       query_string = false

@@ -19,7 +19,7 @@ output "name_servers" {
 }
 
 output "acm_apex_cname_name" {
-  description = "ACM DNS validation CNAME name for apex domain (sebauvv.cloud)"
+  description = "ACM DNS validation CNAME name for apex domain"
   value = try(
     [
       for dvo in aws_acm_certificate.cert.domain_validation_options :
@@ -31,7 +31,7 @@ output "acm_apex_cname_name" {
 }
 
 output "acm_apex_cname_value" {
-  description = "ACM DNS validation CNAME value for apex domain (sebauvv.cloud)"
+  description = "ACM DNS validation CNAME value for apex domain"
   value = try(
     [
       for dvo in aws_acm_certificate.cert.domain_validation_options :
@@ -40,4 +40,17 @@ output "acm_apex_cname_value" {
     ][0],
     null
   )
+}
+
+output "AWS_ACCESS_KEY_ID" {
+  value = aws_iam_access_key.github_actions_deploy.id
+}
+
+output "AWS_SECRET_ACCESS_KEY" {
+  value     = aws_iam_access_key.github_actions_deploy.secret
+  sensitive = true
+}
+
+output "CLOUDFRONT_DISTRIBUTION_ID" {
+  value = aws_cloudfront_distribution.this.id
 }
