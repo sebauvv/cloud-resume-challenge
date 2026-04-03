@@ -6,11 +6,36 @@ resource "aws_cloudfront_origin_access_control" "this" {
   signing_protocol                  = "sigv4"
 }
 
+resource "aws_cloudfront_function" "redirect_www_to_apex" {
+  name    = "redirect-www-to-apex"
+  runtime = "cloudfront-js-1.0"
+  publish = true
+  code    = <<-EOT
+function handler(event) {
+  var request = event.request;
+  var host = request.headers.host && request.headers.host.value ? request.headers.host.value.toLowerCase() : "";
+
+  if (host === "www.${var.domain_name}") {
+    return {
+      statusCode: 301,
+      statusDescription: "Moved Permanently",
+      headers: {
+        location: { value: "https://${var.domain_name}" + request.uri }
+      }
+    };
+  }
+
+  return request;
+}
+EOT
+}
+
 resource "aws_cloudfront_distribution" "this" {
   enabled             = true
   is_ipv6_enabled     = true
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
+  aliases             = [var.domain_name, "www.${var.domain_name}"]
 
   origin {
     domain_name              = aws_s3_bucket.this.bucket_regional_domain_name
@@ -23,6 +48,12 @@ resource "aws_cloudfront_distribution" "this" {
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = "S3-${aws_s3_bucket.this.id}"
     viewer_protocol_policy = "redirect-to-https"
+
+		function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.redirect_www_to_apex.arn
+    }
+
     compress               = true
 
     forwarded_values {
@@ -44,7 +75,9 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.cert.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
 }
